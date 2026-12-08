@@ -1,0 +1,8 @@
+PARTE TCAE · IMPRESIÓN A DOBLE CARA
+
+- Papel A4 horizontal.
+- Primera cara: pacientes 1, 2, 3 y 4 en cuatro columnas verticales.
+- Reverso: pacientes 5, 6, 7 y 8 en cuatro columnas verticales.
+- Cada columna reúne en una sola ficha todos los datos del paciente, incluidas pruebas, muestras, Qx, horarios y observaciones.
+- En el diálogo de impresión, seleccionar A4, horizontal y escala 100%.
+- Para doble cara, comprobar la orientación de volteo de la impresora con una prueba.

@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174a8b">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Parte TCAE">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Parte TCAE Profesional</title>
+<style>
+:root{--navy:#174a8b;--teal:#2563b8;--mint:#eaf2ff;--ink:#17243a;--muted:#52647d;--line:#c8d7eb;--bg:#f3f7fc;--white:#fff;--warn:#fff3d8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,#174a8b,#2f75c5);color:white;padding:22px max(16px,calc((100vw - 1200px)/2));}
+header h1{margin:0;font-size:clamp(23px,4vw,32px)}header p{margin:4px 0 0;opacity:.9}
+main{max-width:1200px;margin:20px auto;padding:0 16px 40px}
+.toolbar,.panel,.patient{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #16384a0b}
+.toolbar{padding:14px;display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:10px;align-items:end}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 5px}
+input,select,textarea,button{font:inherit}input,select,textarea{width:100%;border:1px solid #cbd8de;border-radius:9px;padding:10px;background:white;color:var(--ink)}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--teal);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#e8f0f3;color:var(--navy)}button.danger{background:#a43b43}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.notice{background:var(--warn);border:1px solid #f0d89d;border-radius:10px;padding:10px 12px;font-size:13px;margin:12px 0}
+.searchrow{display:flex;gap:10px;align-items:end;margin:16px 0}.searchrow>div{flex:1}
+#patientList{display:block;width:100%}.print-page{display:none}
+.patient{padding:14px;min-width:0}
+.patient[data-index="0"]{background:#fff2cc}
+.patient[data-index="1"]{background:#ffffff}
+.patient[data-index="2"]{background:#dceeff}
+.patient[data-index="3"]{background:#e6f6ee}
+.patient[data-index="4"]{background:#f9eadc}
+.patient[data-index="5"]{background:#ece8ff}
+.patient[data-index="6"]{background:#ffe8ec}
+.patient[data-index="7"]{background:#e2f4f8}
+.patient[data-index="8"]{background:#f4f6d8}
+.patient[data-index="9"]{background:#f2e6f9}
+.patient[data-index="10"]{background:#e7f1ff}
+.patient[data-index="11"]{background:#fff5dc}
+.patient[data-index="12"]{background:#e3f8f1}
+.patient[data-index="13"]{background:#fce9de}
+.patient[data-index="14"]{background:#e8ecff}
+.patient[data-index="15"]{background:#f7f2dc}
+.patient[data-index="16"]{background:#dff2fa}
+.patient[data-index="17"]{background:#f5e8f0}
+.patient[data-index="18"]{background:#fff2cc}
+.patient[data-index="19"]{background:#ffffff}
+.patient[data-index="20"]{background:#dceeff}
+.patient[data-index="21"]{background:#e6f6ee}
+.patient[data-index="22"]{background:#f9eadc}
+.patient[data-index="23"]{background:#ece8ff}
+.patient[data-index="24"]{background:#ffe8ec}
+.patient[data-index="25"]{background:#e2f4f8}
+.patient[data-index="26"]{background:#f4f6d8}
+.patient[data-index="27"]{background:#f2e6f9}
+.patient[data-index="28"]{background:#e7f1ff}
+.patient[data-index="29"]{background:#fff5dc}
+.patient[data-index="30"]{background:#e3f8f1}
+.patient[data-index="31"]{background:#fce9de}
+.patient[data-index="32"]{background:#e8ecff}
+.patient[data-index="33"]{background:#f7f2dc}
+.patient[data-index="34"]{background:#dff2fa}
+.patient[data-index="35"]{background:#f5e8f0}
+.patient[data-index="36"]{background:#fff2cc}
+.patient[data-index="37"]{background:#ffffff}
+.patient[data-index="38"]{background:#dceeff}
+.patient[data-index="39"]{background:#e6f6ee}
+
+.patient-slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.add-patient-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:240px;border:2px dashed var(--teal);border-radius:14px;background:#eef5ff;color:var(--navy);cursor:pointer;padding:24px;text-align:center;transition:background-color .2s ease,transform .15s ease}
+.add-patient-slot:hover{background:#dfeeff;transform:translateY(-1px)}
+.add-patient-plus{font-size:52px;font-weight:800;line-height:1;color:var(--teal);margin-bottom:8px}
+.add-patient-text{font-size:15px;font-weight:700}
+.add-patient-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.cond-grid{margin-top:6px;padding:8px;border:1px solid #b9cde8;border-radius:8px;background:#f8fbff}
+.cond-grid.hidden-cond{display:none!important}
+.iso-box{margin-top:8px;padding:10px;border:1px solid #c5d6ec;border-radius:10px;background:#f7faff}
+.iso-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.iso-badge{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--navy);font-size:13px}
+.iso-symbol{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:#fff0c8;border:1px solid #e0b84c;font-size:14px}
+.summary-box{background:#ffffff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0 16px;box-shadow:0 3px 12px #16384a0b}
+.summary-title{font-size:13px;font-weight:800;color:var(--navy);margin:0 0 8px;text-transform:uppercase;letter-spacing:.3px}
+.summary-list{display:grid;gap:6px;font-size:13px}
+.summary-item{padding:6px 10px;border-radius:8px;background:#f3f7fc;border:1px solid #d7e3f2}
+.summary-enema{background:#fff3cd;border:1px solid #f0b429;color:#5c3b00;font-weight:700;display:flex;align-items:center;gap:8px}
+.enema-alarm{display:inline-flex;align-items:center;gap:4px;background:#d93829;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;text-transform:uppercase}
+
+
+.patient-head-actions{display:flex;align-items:center;gap:8px}
+.btn-remove-patient{background:#a43b43;color:#fff;border:0;border-radius:7px;padding:3px 8px;font-size:12px;font-weight:700;cursor:pointer;line-height:1.2}
+.btn-remove-patient:hover{background:#8b2c34}
+.patient h2{font-size:17px;margin:0 0 10px;color:var(--navy);display:flex;justify-content:space-between}
+.patient .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.patient-id{display:grid;grid-template-columns:2fr 1fr;gap:7px;margin:0 0 8px}.patient-id input{padding:7px}.nhc-box{border:1px solid #c8d7eb;border-radius:7px;padding:4px;background:#f7faff}.nhc-box label{text-align:center;margin-bottom:2px}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
+.check{display:flex;gap:7px;align-items:center;font-size:13px;background:#edf4ff;border-radius:8px;padding:7px}
+.check input{width:auto;accent-color:var(--teal)}
+.timepair{display:grid;grid-template-columns:1fr 1fr;gap:3px}.patient textarea{min-height:58px;resize:vertical}.patient .allergies{min-height:42px;border:1px solid #c8d7eb;border-radius:6px;padding:7px}.patient h3{font-size:17px;text-align:center;font-weight:850;letter-spacing:.5px;color:var(--navy);margin:13px 0 7px;border-bottom:2px solid var(--line);padding:6px 10px;background:#edf4ff;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none;transition:background-color .15s ease}
+.patient h3:hover{background:#dcebff}
+.patient h3 .sec-toggle-icon{font-size:13px;font-weight:800;color:var(--navy);background:#ffffff;border:1px solid var(--line);border-radius:6px;padding:1px 7px;line-height:1.2}
+.patient .section-body.collapsed-body{display:none!important}.patient .full{grid-column:1/-1}.patient .inlinechecks{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-top:18px}.patient .inlinechecks label{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:13px}.patient .inlinechecks input{width:auto}
+.panel{padding:14px;margin-top:16px}.panel h2{margin:0 0 10px;font-size:18px;color:var(--navy)}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}
+footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:var(--muted);font-size:12px}
+@media(max-width:768px){
+ body{font-size:14px;line-height:1.4}
+ header{padding:16px 14px}
+ header h1{font-size:22px}
+ header p{font-size:13px}
+ main{margin:12px auto;padding:0 10px 32px}
+ .toolbar{grid-template-columns:1fr;gap:10px;padding:12px}
+ .searchrow{flex-direction:column;align-items:stretch;gap:8px;margin:12px 0}
+ .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+ .actions button{width:100%;padding:11px 10px;font-size:14px}
+ .patient-slot-grid{grid-template-columns:1fr;gap:12px}
+ .add-patient-slot{min-height:150px;padding:18px}
+ .add-patient-plus{font-size:40px}
+ .patient{padding:12px;border-radius:12px}
+ .patient h2{font-size:16px;flex-wrap:wrap;gap:6px}
+ .patient-id{grid-template-columns:1fr;gap:8px}
+ .patient .fields{grid-template-columns:1fr;gap:9px}
+ .patient .fields .full{grid-column:1/-1}
+ .patient .inlinechecks{padding-top:4px}
+ .checks{grid-template-columns:1fr;gap:6px}
+ .check{font-size:14px;padding:9px 10px}
+ .patient h3{font-size:15px;padding:9px 10px;margin:11px 0 6px}
+ .patient label{font-size:12.5px}
+ .patient input,.patient select,.patient textarea{font-size:15px;padding:10px 11px;min-height:42px}
+ .patient textarea{min-height:68px}
+ .timepair{grid-template-columns:1fr 1fr;gap:6px}
+ .summary-box{padding:10px 12px}
+ .summary-item{font-size:13px;flex-wrap:wrap}
+}
+@media(max-width:420px){
+ .actions{grid-template-columns:1fr}
+ .btn-remove-patient{padding:5px 8px;font-size:11.5px}
+}
+@media print{
+ @page{size:A4 portrait;margin:5mm}
+ html,body{margin:0;padding:0;background:#fff;font-size:6.2pt;color:#111;line-height:1.15}
+ header,.toolbar,.searchrow,.actions,.notice,footer,.noprint{display:none!important}
+ main{max-width:none;margin:0;padding:0}
+ #patientList{display:block;width:100%}
+ .print-page{display:block;width:100%}
+ .patient{
+   display:block;
+   width:100%;
+   margin:0 0 3mm 0;
+   padding:1.8mm 2.2mm;
+   border:.35mm solid #222;
+   border-radius:0;
+   -webkit-print-color-adjust:exact;print-color-adjust:exact;
+   box-shadow:none!important;
+   break-inside:avoid;
+   page-break-inside:avoid;
+   overflow:visible;
+ }
+ .patient:nth-child(4n){
+   break-after:page;
+   page-break-after:always;
+ }
+ .patient:last-child{
+   break-after:auto;
+   page-break-after:auto;
+ }
+ .patient h2{
+   display:flex;
+   justify-content:space-between;
+   align-items:center;
+   font-size:7.6pt;
+   font-weight:800;
+   text-transform:uppercase;
+   color:#111;
+   margin:0 0 1.2mm 0;
+   padding:0 0 .7mm 0;
+   border-bottom:.3mm solid #222;
+ }
+ .patient .status{display:none}
+ .patient-id{
+   display:grid;
+   grid-template-columns:2.4fr 1fr;
+   gap:2.5mm;
+   margin:0 0 1mm 0;
+ }
+ .nhc-box{
+   border:0!important;
+   border-radius:0!important;
+   padding:0!important;
+   background:#fff!important;
+ }
+ .patient .fields{
+   display:grid;
+   grid-template-columns:repeat(4,1fr);
+   gap:.9mm 2mm;
+   margin:0 0 .9mm 0;
+ }
+ .patient .fields .full{grid-column:span 2}
+ .patient h3{
+   display:block;
+   font-size:6pt;
+   font-weight:800;
+   text-transform:uppercase;
+   letter-spacing:.2px;
+   color:#111!important;
+   background:transparent!important;
+   border:0;
+   border-top:.2mm solid #bbb;
+   border-radius:0;
+   margin:1mm 0 .5mm 0;
+   padding:.4mm 0 0 0;
+   text-align:left;
+ }
+ .patient h3 .sec-toggle-icon{display:none!important}
+ .patient .section-body.collapsed-body{display:block!important}
+ .checks{
+   display:grid;
+   grid-template-columns:repeat(4,1fr);
+   gap:.5mm 1.5mm;
+   margin:.5mm 0;
+ }
+ .check{
+   display:inline-flex;
+   align-items:center;
+   gap:1mm;
+   font-size:5.6pt;
+   background:#fff!important;
+   border:0!important;
+   padding:.15mm 0!important;
+   color:#111!important;
+ }
+ .patient .inlinechecks{
+   display:flex;
+   align-items:center;
+   gap:1.5mm;
+   padding-top:.8mm!important;
+ }
+ .patient .inlinechecks label{
+   display:inline-flex;
+   align-items:center;
+   gap:.8mm;
+   font-size:5.6pt!important;
+   color:#111!important;
+   margin:0;
+ }
+ .timepair{
+   display:grid;
+   grid-template-columns:1fr 1fr;
+   gap:1mm;
+ }
+ .patient label{
+   display:block;
+   font-size:5.4pt;
+   font-weight:700;
+   text-transform:uppercase;
+   text-align:left!important;
+   color:#111!important;
+   margin:0 0 .2mm 0;
+ }
+ input,select,textarea{
+   width:100%;
+   border:0!important;
+   border-bottom:.2mm solid #666!important;
+   border-radius:0!important;
+   padding:.2mm 0!important;
+   font-size:5.8pt!important;
+   min-height:3.4mm!important;
+   background:#fff!important;
+   color:#111!important;
+   box-shadow:none!important;
+   -webkit-appearance:none;
+   appearance:none;
+   background-image:none!important;
+   text-align:left!important;
+ }
+ select::-ms-expand{display:none}
+ select{padding-right:0!important}
+ input[type="checkbox"]{
+   width:2.6mm!important;
+   height:2.6mm!important;
+   min-height:2.6mm!important;
+   border:.2mm solid #333!important;
+   -webkit-appearance:checkbox;
+   appearance:checkbox;
+   vertical-align:middle;
+ }
+ .patient textarea{
+   min-height:4mm!important;
+   max-height:7.5mm!important;
+   resize:none;
+   white-space:pre-wrap;
+ }
+ .patient .allergies{
+   min-height:4mm!important;
+   max-height:7mm!important;
+   border:0!important;
+   border-bottom:.2mm solid #666!important;
+   padding:.2mm 0!important;
+ }
+ .patient .obs{
+   min-height:5.5mm!important;
+   max-height:9mm!important;
+   width:100%;
+   border:0!important;
+   border-bottom:.2mm solid #666!important;
+   padding:.2mm 0!important;
+ }
+ .panel{box-shadow:none;border:0;padding:0;margin:0}
+ .print-head{
+   display:block!important;
+   margin-bottom:2mm;
+   border-bottom:.35mm solid #222;
+   padding-bottom:.8mm;
+ }
+ .print-head h1{font-size:9.5pt;margin:0}
+ .print-meta{display:flex;gap:8mm;font-size:6.2pt}
+ .print-empty{display:none!important}
+}
+.print-head{display:none}
+
+@media print{
+ .iso-box .iso-check-label,
+ .iso-box .iso-badge-text{display:none!important}
+ .iso-box{
+   border:0!important;
+   background:transparent!important;
+   padding:.2mm 0!important;
+   margin:.4mm 0!important;
+ }
+ .iso-box .iso-header{
+   display:inline-flex!important;
+   align-items:center!important;
+   gap:1mm!important;
+   margin:0 .8mm 0 0!important;
+   vertical-align:middle;
+ }
+ .iso-box .iso-symbol{
+   width:3.2mm!important;
+   height:3.2mm!important;
+   font-size:5.2pt!important;
+   border:.2mm solid #333!important;
+   border-radius:.4mm!important;
+   background:#fff!important;
+   line-height:1!important;
+ }
+ .iso-box .iso-grid{
+   display:inline-block!important;
+   margin:0!important;
+   padding:0!important;
+   border:0!important;
+   background:transparent!important;
+   vertical-align:middle;
+   width:calc(100% - 5mm);
+ }
+ .iso-box .iso-grid label{display:none!important}
+ .iso-box .iso-grid input{
+   font-size:5.4pt!important;
+   min-height:3mm!important;
+   padding:.1mm 0!important;
+   border-bottom:.2mm solid #666!important;
+ }
+}
+
+</style>
+</head>
+<body>
+<header><h1>Parte TCAE Profesional</h1><p>Registro de cuidados · Unidad hospitalaria · hasta 40 pacientes por parte</p></header>
+<main>
+<div class="notice"><strong>Privacidad:</strong> esta versión guarda los datos únicamente en el almacenamiento local de este navegador. Utiliza identificadores internos o iniciales, no datos personales innecesarios. No sustituye los sistemas oficiales del hospital ni los protocolos del centro.</div>
+<section class="toolbar noprint">
+ <div><label for="date">Fecha</label><input id="date" type="date"></div>
+ <div><label for="shift">Turno</label><select id="shift"><option>Mañana</option><option>Tarde</option><option>Noche</option></select></div>
+ <div><label for="unit">Unidad / planta</label><select id="unit"><option value="">Seleccionar unidad…</option><option value="1a TRH">1a TRH</option><option value="2ª TRH">2ª TRH</option><option value="3ª TRH">3ª TRH</option><option value="4ª TRH">4ª TRH</option><option value="5ª TRH">5ª TRH</option></select></div>
+ <div><label for="staff">TCAE responsable (iniciales)</label><input id="staff" placeholder="Iniciales"></div>
+</section>
+<div class="searchrow noprint">
+ <div><label for="search">Buscar habitación (puntual, salteadas con "-" o rango con "a")</label><input id="search" type="search" list="roomOptions" placeholder="Ej.: 1.2 · Salteadas: 1.2-5.1-9.2 · Rango: 1.2 a 10.1"><datalist id="roomOptions"></datalist></div>
+ <button class="secondary" id="clearSearch">Mostrar todos</button>
+</div>
+<section id="markedSummary" class="summary-box noprint" aria-label="Resumen de opciones marcadas">
+ <div class="summary-title">Resumen de opciones marcadas</div>
+ <div id="summaryContent" class="summary-list"></div>
+</section>
+<div class="actions noprint">
+ <button id="save">Guardar parte</button><button class="secondary" id="load">Recuperar parte</button>
+ <button id="print">Imprimir parte</button><button class="secondary" id="clear">Limpiar formulario</button>
+</div>
+<div class="print-head"><h1>PARTE TCAE · REGISTRO DE CUIDADOS</h1><div class="print-meta"><span>Fecha: <b id="pDate"></b></span><span>Turno: <b id="pShift"></b></span><span>Unidad: <b id="pUnit"></b></span><span>TCAE: <b id="pStaff"></b></span></div></div>
+<section id="patientList"></section>
+
+
+</main>
+<footer>Parte TCAE Profesional · Prototipo local. La impresión agrupa las fichas de 4 en 4 en bloques verticales (hasta 40 pacientes), ocultando lo no rellenado. Cada paciente ocupa una columna completa con datos, horarios y observaciones.</footer>
+<script>
+const rooms=[];
+for(let f=1;f<=23;f++){if([7,8,21].includes(f))continue;rooms.push(`${f}.1`,`${f}.2`)}
+document.getElementById("roomOptions").innerHTML=rooms.map(r=>`<option value="${r}">`).join("");
+const care=["Higiene / aseo","Alimentación","Hidratación","Movilización","Audífonos","Prótesis dental","ENEMAS","DRENAJES"];
+const MAX_PATIENTS=40;
+const list=document.getElementById('patientList');
+function buildPatientCard(i){
+ const card=document.createElement('article');card.className='patient';card.dataset.index=i;
+ card.innerHTML=`<h2><span>Paciente ${i+1}</span><span class="patient-head-actions"><span class="muted status">Sin completar</span><button type="button" class="btn-remove-patient noprint" title="Eliminar este bloque de paciente">✕ Eliminar</button></span></h2>
+ <div class="patient-id"><div><label>Nombre y apellidos</label><input class="patient-name" placeholder="Escribir nombre y apellidos" autocomplete="off"></div><div class="nhc-box"><label>N.H.C.</label><input class="nhc" placeholder="N.º historial" inputmode="numeric"></div></div>
+ <div class="fields">
+ <div><label>Habitación</label><select class="room"><option value="">Seleccionar habitación…</option>${rooms.map(r=>`<option>${r}</option>`).join('')}</select></div>
+ <div><label>Diagnóstico / motivo</label><input class="diagnosis" placeholder="Diagnóstico / motivo"></div>
+ <div><label>Estado</label><select class="state"><option value="">Seleccionar…</option><option>Autónomo</option><option>Semi dependiente</option><option>Dependiente</option><option>Reposo</option><option>PRE-EXITUS</option></select></div>
+ <div class="inlinechecks"><label><input type="checkbox" class="cp"> C.P.</label></div>
+ <div><label>O₂</label><select class="oxygen"><option value="">—</option><option>Sin O₂</option><option>Gafas nasales</option><option>Ventimax</option><option>Reservorio</option><option>BIPAP/ CPAP</option><option>Otros</option></select></div>
+ <div><label>L/MIN</label><select class="lmin"><option value="">—</option>${Array.from({length:20},(_,n)=>`<option value="${((n+1)*0.5).toFixed(1)}">${((n+1)*0.5).toFixed(1)}</option>`).join("")}</select></div>
+ </div>
+ <div class="iso-box">
+  <div class="iso-header">
+   <label class="check iso-check-label" style="margin:0;background:transparent;padding:0"><input type="checkbox" class="isolation"> Aislamiento</label>
+   <span class="iso-badge"><span class="iso-symbol" title="Símbolo de aislamiento">🛡️</span><span class="iso-badge-text">AISLAMIENTO</span></span>
+  </div>
+  <div class="cond-grid iso-grid hidden-cond">
+   <label>Anotación de aislamiento (tipo / precauciones / cuantificación)</label>
+   <input class="iso-notes" placeholder="Tipo de aislamiento, medidas o cuantificación…">
+  </div>
+ </div>
+ <h3 data-section="dietas"><span>DIETAS</span><span class="sec-toggle-icon">▾</span></h3>
+ <div class="section-body" data-section-body="dietas">
+ <div class="fields">
+ <div class="full"><label>Tipo de dieta</label><select class="diet"><option value="">Seleccionar dieta…</option><option>BASAL</option><option>TX BASAL</option><option>BLANDA DE MAYORES</option><option>RIESGO DE DISFAGIA</option><option>PET TAC</option><option>EXPLORACION RX</option><option>D1000</option><option>D1500</option><option>D2000</option></select></div>
+ <div><label>DIABETES</label><select class="diabetes"><option value="">—</option><option>DBT</option><option>BMT</option></select></div>
+ <div><label>INGESTAS</label><select class="intake"><option value="">Seleccionar…</option>${Array.from({length:10},(_,n)=>`<option value="${(n+1)*10}">${(n+1)*10}%</option>`).join("")}</select></div>
+ <div class="inlinechecks full"><label><input type="checkbox" class="thickener"> Dieta con espesantes</label></div>
+ <div class="full"><label>ALERGIAS · ANOTACIONES</label><textarea class="allergies" placeholder="Anotar alergias"></textarea></div>
+ <div class="full"><label>TEXTURA</label><select class="texture"><option value="">Seleccionar textura…</option><option>Nivel 1-NECTAR</option><option>Nivel 2-MIEL</option><option>Nivel 3-ESPESO</option><option>Nivel 4-PUDIN</option></select></div>
+ </div>
+ </div>
+ <h3 data-section="upps"><span>UPPS</span><span class="sec-toggle-icon">▾</span></h3>
+ <div class="section-body" data-section-body="upps">
+ <div class="fields"><div><label>Anotaciones</label><textarea class="uppsnotes" placeholder="Anotaciones de UPPS"></textarea></div>
+ <div><label>Grados</label><select class="uppsgrade"><option value="">Seleccionar grado…</option><option>GRADO I</option><option>GRADO II</option><option>GRADO III</option><option>GRADO IV</option></select></div>
+ <div class="full"><label>TTO (anotaciones)</label><textarea class="uppstto" placeholder="Anotaciones de tratamiento de UPPS"></textarea></div></div>
+ </div>
+ <h3 data-section="evacuacion"><span>EVACUACIÓN</span><span class="sec-toggle-icon">▾</span></h3>
+ <div class="section-body" data-section-body="evacuacion">
+ <div class="fields">
+ <div><label>Micción (cantidad)</label><select class="mict"><option value="">—</option>${Array.from({length:10},(_,n)=>`<option value="${n+1}">${n+1}</option>`).join('')}</select></div>
+ <div><label>Micción · recipiente</label><select class="mictmethod"><option value="">Seleccionar…</option><option>PAÑAL</option><option>WC</option><option>BOTELLA</option><option>CUÑA</option></select></div>
+ <div><label>Deposición (cantidad)</label><select class="depo"><option value="">—</option>${Array.from({length:10},(_,n)=>`<option value="${n+1}">${n+1}</option>`).join('')}</select></div>
+ <div><label>Deposición · recipiente</label><select class="depmethod"><option value="">Seleccionar…</option><option>PAÑAL</option><option>CUÑA</option><option>WC</option></select></div>
+ <div><label>Últ. depo</label><input type="date" class="laststool"></div>
+ <div><label>DIURESIS · ANOTACIONES</label><input class="diuresis" placeholder="Cantidad / aspecto"></div>
+ <div><label>DIURESIS · COLOR</label><select class="urinecolor"><option value="">Seleccionar color…</option><option>TRANSPARENTE</option><option>AMARILLO</option><option>AMARILLO INTENSO</option><option>MARRON OSCURO</option><option>ROSADA</option><option>ROJA</option><option>VERDOSA</option><option>TURBIA/ BLANQUECINA</option></select></div>
+ <div><label>COLOSTOMÍA</label><input class="colos" placeholder="Anotación"></div>
+ <div class="full">
+  <label class="check" style="display:inline-flex;width:auto;margin-bottom:4px"><input type="checkbox" class="sv"> SV (Sondaje vesical)</label>
+  <div class="cond-grid sv-grid hidden-cond">
+   <label>SV · Cuantificación / anotación</label>
+   <input class="sv-quant" placeholder="Cuantificar SV (ml / aspecto / observaciones)">
+  </div>
+ </div>
+ <div class="full">
+  <label class="check" style="display:inline-flex;width:auto;margin-bottom:4px"><input type="checkbox" class="dxt"> DxT (Diuresis por turno)</label>
+  <div class="cond-grid dxt-grid hidden-cond">
+   <label>DxT · Cuantificación por turno</label>
+   <input class="dxt-quant" placeholder="Cuantificar DxT (ml en el turno)">
+  </div>
+ </div>
+ </div>
+ </div>
+ <h3 data-section="qx_muestras_pruebas"><span>QX/MUESTRAS/PRUEBAS</span><span class="sec-toggle-icon">▾</span></h3>
+ <div class="section-body" data-section-body="qx_muestras_pruebas">
+ <div class="fields">
+ <div><label>Qx</label><label class="check"><input type="checkbox" class="qx"> Quirófano</label></div>
+ <div><label>Hora Qx</label><div class="timepair"><select class="qxhour"><option value="">HH</option>${Array.from({length:24},(_,n)=>`<option>${String(n).padStart(2,'0')}</option>`).join('')}</select><select class="qxminute"><option value="">MM</option>${Array.from({length:60},(_,n)=>`<option>${String(n).padStart(2,'0')}</option>`).join('')}</select></div></div>
+ <div class="full"><label>MUESTRAS</label><input class="samples" placeholder="Tipo de muestra / destino"></div>
+ <div class="full"><label>PRUEBA 1 · ANOTACIÓN</label><input class="tests" placeholder="Prueba 1 / preparación"></div>
+ <div><label>Fecha prueba 1</label><input type="date" class="testdate"></div>
+ <div><label>Hora prueba 1</label><div class="timepair"><select class="testhour"><option value="">HH</option>${Array.from({length:24},(_,n)=>`<option>${String(n).padStart(2,'0')}</option>`).join('')}</select><select class="testminute"><option value="">MM</option>${Array.from({length:60},(_,n)=>`<option>${String(n).padStart(2,'0')}</option>`).join('')}</select></div></div>
+ <div class="full"><label>PRUEBA 2 · ANOTACIÓN</label><input class="tests2" placeholder="Prueba 2 / preparación"></div>
+ <div><label>Fecha prueba 2</label><input type="date" class="testdate2"></div>
+ <div><label>Hora prueba 2</label><div class="timepair"><select class="testhour2"><option value="">HH</option>${Array.from({length:24},(_,n)=>`<option>${String(n).padStart(2,'0')}</option>`).join('')}</select><select class="testminute2"><option value="">MM</option>${Array.from({length:60},(_,n)=>`<option>${String(n).padStart(2,'0')}</option>`).join('')}</select></div></div>
+ <div class="full"><label>PRUEBA 3 · ANOTACIÓN</label><input class="tests3" placeholder="Prueba 3 / preparación"></div>
+ <div><label>Fecha prueba 3</label><input type="date" class="testdate3"></div>
+ <div><label>Hora prueba 3</label><div class="timepair"><select class="testhour3"><option value="">HH</option>${Array.from({length:24},(_,n)=>`<option>${String(n).padStart(2,'0')}</option>`).join('')}</select><select class="testminute3"><option value="">MM</option>${Array.from({length:60},(_,n)=>`<option>${String(n).padStart(2,'0')}</option>`).join('')}</select></div></div>
+ </div>
+ </div>
+ <h3 data-section="cuidados"><span>CUIDADOS</span><span class="sec-toggle-icon">▾</span></h3>
+ <div class="section-body" data-section-body="cuidados">
+ <div class="checks">${care.map((c,j)=>`<label class="check"><input type="checkbox" class="care" data-care="${j}">${c}</label>`).join('')}</div>
+ <div class="cond-grid drains-grid hidden-cond">
+  <label>Drenajes · Anotación</label>
+  <input class="drains-notes" placeholder="Tipo de drenaje, débito, aspecto o anotación…">
+ </div>
+ </div>
+ <h3 data-section="observaciones"><span>OBSERVACIONES DEL PACIENTE</span><span class="sec-toggle-icon">▾</span></h3>
+ <div class="section-body" data-section-body="observaciones"><textarea class="obs" placeholder="Observaciones del paciente…"></textarea></div>`;
+ card.querySelectorAll('.section-body').forEach(body=>{
+  body.classList.add('collapsed-body');
+ });
+ card.querySelectorAll('h3[data-section] .sec-toggle-icon').forEach(icon=>{
+  icon.textContent='▸';
+ });
+ return card;
+}
+function attachCardListeners(card){
+ const removeBtn=card.querySelector('.btn-remove-patient');
+ if(removeBtn){
+  removeBtn.onclick=()=>{
+   const allCards=[...document.querySelectorAll('.patient-slot-grid .patient')];
+   if(allCards.length<=1){
+    alert('Debe quedar al menos 1 bloque de paciente.');
+    return;
+   }
+   const idx=allCards.indexOf(card);
+   if(idx===-1)return;
+   const snapshot=collect();
+   snapshot.patients.splice(idx, 1);
+   snapshot.patientCount=snapshot.patients.length;
+   renderPatientWorkspace(snapshot.patientCount);
+   apply(snapshot, true);
+  };
+ }
+ card.querySelectorAll('h3[data-section]').forEach(h3=>{
+  h3.addEventListener('click',()=>{
+   const sec=h3.getAttribute('data-section');
+   const body=card.querySelector(`.section-body[data-section-body="${sec}"]`);
+   const icon=h3.querySelector('.sec-toggle-icon');
+   if(!body)return;
+   const isCollapsed=body.classList.toggle('collapsed-body');
+   if(icon) icon.textContent=isCollapsed ? '▸' : '▾';
+  });
+ });
+ card.querySelectorAll('input,select,textarea').forEach(ctrl=>{
+  ctrl.addEventListener('change',()=>{
+   if(ctrl.classList.contains('room')) refreshRoomDropdowns();
+   updateConditionalGrids(card);
+   updateMarkedSummary();
+   syncPrint();
+  });
+  if(ctrl.tagName==='INPUT' || ctrl.tagName==='TEXTAREA'){
+   ctrl.addEventListener('input',()=>{
+    updateMarkedSummary();
+   });
+  }
+ });
+}
+function updateConditionalGrids(card){
+ const svCb=card.querySelector('.sv');
+ const svGrid=card.querySelector('.sv-grid');
+ if(svCb && svGrid) svGrid.classList.toggle('hidden-cond', !svCb.checked);
+ const dxtCb=card.querySelector('.dxt');
+ const dxtGrid=card.querySelector('.dxt-grid');
+ if(dxtCb && dxtGrid) dxtGrid.classList.toggle('hidden-cond', !dxtCb.checked);
+ const isoCb=card.querySelector('.isolation');
+ const isoGrid=card.querySelector('.iso-grid');
+ if(isoCb && isoGrid) isoGrid.classList.toggle('hidden-cond', !isoCb.checked);
+ const drainsCb=card.querySelector('.care[data-care="7"]');
+ const drainsGrid=card.querySelector('.drains-grid');
+ if(drainsCb && drainsGrid) drainsGrid.classList.toggle('hidden-cond', !drainsCb.checked);
+}
+function renderPatientWorkspace(count){
+ const targetCount=Math.max(1, Math.min(MAX_PATIENTS, count || 1));
+ while(list.firstChild) list.removeChild(list.firstChild);
+ const gridWrap=document.createElement('div');
+ gridWrap.className='patient-slot-grid noprint';
+ for(let i=0;i<targetCount;i++){
+  const card=buildPatientCard(i);
+  attachCardListeners(card);
+  updateConditionalGrids(card);
+  gridWrap.appendChild(card);
+ }
+ if(targetCount<MAX_PATIENTS){
+  const addSlot=document.createElement('button');
+  addSlot.type='button';
+  addSlot.className='add-patient-slot';
+  addSlot.title='Añadir bloque de paciente';
+  addSlot.innerHTML=`<span class="add-patient-plus">+</span><span class="add-patient-text">Añadir paciente (${targetCount}/${MAX_PATIENTS})</span><span class="add-patient-sub">Pulsa para añadir otro bloque con fondo claro diferente</span>`;
+  let addingLock=false;
+  addSlot.onclick=(ev)=>{
+   ev.preventDefault();
+   ev.stopPropagation();
+   if(addingLock)return;
+   addingLock=true;
+   try{
+    const currentCards=gridWrap.querySelectorAll('.patient').length;
+    if(currentCards>=MAX_PATIENTS)return;
+    const snapshot=collect();
+    snapshot.patients=snapshot.patients.slice(0, currentCards);
+    const nextCount=Math.min(MAX_PATIENTS, currentCards+1);
+    renderPatientWorkspace(nextCount);
+    apply(snapshot, true);
+   }finally{
+    setTimeout(()=>{addingLock=false;}, 120);
+   }
+  };
+  gridWrap.appendChild(addSlot);
+ }
+ list.appendChild(gridWrap);
+ const allCards=[...gridWrap.querySelectorAll('.patient')];
+ for(let pageIndex=0;pageIndex<Math.ceil(allCards.length/4);pageIndex++){
+  const page=document.createElement('div');page.className='print-page';
+  allCards.slice(pageIndex*4,pageIndex*4+4).forEach(card=>{
+   const clone=card.cloneNode(true);
+   page.appendChild(clone);
+  });
+  list.appendChild(page);
+ }
+ refreshRoomDropdowns();
+ updateMarkedSummary();
+}
+function refreshRoomDropdowns(){
+  const selects=[...document.querySelectorAll('.patient .room')];
+  const assignedByOther=new Set();
+  selects.forEach(sel=>{
+    const val=(sel.value||'').trim();
+    if(val) assignedByOther.add(val);
+  });
+  selects.forEach(sel=>{
+    const currentVal=(sel.value||'').trim();
+    const otherAssigned=new Set(assignedByOther);
+    if(currentVal) otherAssigned.delete(currentVal);
+    const available=rooms.filter(r=>!otherAssigned.has(r));
+    sel.innerHTML=`<option value="">Seleccionar habitación…</option>${available.map(r=>`<option value="${r}">${r}</option>`).join('')}`;
+    if(currentVal && rooms.includes(currentVal)){
+      sel.value=currentVal;
+    }else{
+      sel.value='';
+    }
+  });
+}
+function normalize(s){return (s||'').toLowerCase().replace(/\s/g,'').replace(/\./g,'')}
+function parseRoomToken(tok){
+  const m=tok.trim().match(/^(\d+)(?:\.(\d+))?$/);
+  if(!m)return null;
+  const floor=parseInt(m[1],10);
+  const bed=m[2]!==undefined?parseInt(m[2],10):0;
+  return {floor,bed,code:floor*100+bed};
+}
+function matchesRoomFilter(roomVal, rawQuery){
+  const q=(rawQuery||'').trim().toLowerCase();
+  if(!q)return true;
+  const normRoom=normalize(roomVal);
+  if(!normRoom)return false;
+  const roomObj=parseRoomToken(roomVal);
+  // Range syntax: e.g. "1.2 a 10.1" or "de 1.2 a 10.1" or "1.2 - 10.1" only if 2 tokens with "a" or single range
+  const rangeMatch=q.match(/^(?:de\s+)?(\d+(?:\.\d+)?)\s*(?:a|hasta|al)\s*(\d+(?:\.\d+)?)$/i);
+  if(rangeMatch && roomObj){
+    const a=parseRoomToken(rangeMatch[1]);
+    const b=parseRoomToken(rangeMatch[2]);
+    if(a && b){
+      const minC=Math.min(a.code,b.code);
+      const maxC=Math.max(a.code,b.code);
+      return roomObj.code>=minC && roomObj.code<=maxC;
+    }
+  }
+  // Hyphen-separated list: e.g. "1.2-5.1-9.2" or comma/semicolon separated
+  if(q.includes('-') || q.includes(',') || q.includes(';')){
+    const parts=q.split(/[-,;]+/).map(p=>p.trim()).filter(Boolean);
+    if(parts.length>1){
+      return parts.some(p=>{
+        const np=normalize(p);
+        const pObj=parseRoomToken(p);
+        if(pObj && roomObj && pObj.bed===0)return roomObj.floor===pObj.floor;
+        return normRoom===np || normRoom.includes(np);
+      });
+    }
+  }
+  return normRoom.includes(normalize(q));
+}
+function updateMarkedSummary(){
+ const panalRooms=[];
+ const svRooms=[];
+ const dxtRooms=[];
+ const dbtBmtRooms=[];
+ const enemaRooms=[];
+ const isoRooms=[];
+ document.querySelectorAll('.patient-slot-grid .patient').forEach((c, idx)=>{
+  const roomLabel=((c.querySelector('.room')?.value||'').trim()) || `Pac.${idx+1}`;
+  const mictMethod=(c.querySelector('.mictmethod')?.value||'').trim().toUpperCase();
+  const depMethod=(c.querySelector('.depmethod')?.value||'').trim().toUpperCase();
+  if(mictMethod==='PAÑAL' || depMethod==='PAÑAL'){
+   panalRooms.push(roomLabel);
+  }
+  if(c.querySelector('.sv')?.checked){
+   const q=(c.querySelector('.sv-quant')?.value||'').trim();
+   svRooms.push(q ? `${roomLabel} (${q})` : roomLabel);
+  }
+  if(c.querySelector('.dxt')?.checked){
+   const q=(c.querySelector('.dxt-quant')?.value||'').trim();
+   dxtRooms.push(q ? `${roomLabel} (${q})` : roomLabel);
+  }
+  const diabetesVal=(c.querySelector('.diabetes')?.value||'').trim().toUpperCase();
+  if(diabetesVal==='DBT' || diabetesVal==='BMT'){
+   dbtBmtRooms.push(`${roomLabel} (${diabetesVal})`);
+  }
+  // ENEMAS checkbox is care index 6 ("ENEMAS")
+  const enemaCare=c.querySelector('.care[data-care="6"]')?.checked;
+  if(enemaCare){
+   enemaRooms.push(roomLabel);
+  }
+  if(c.querySelector('.isolation')?.checked){
+   const q=(c.querySelector('.iso-notes')?.value||'').trim();
+   isoRooms.push(q ? `${roomLabel} (${q})` : roomLabel);
+  }
+ });
+ const box=document.getElementById('summaryContent');
+ if(!box)return;
+ box.innerHTML=`
+  <div class="summary-item">--PAÑAL: ${panalRooms.length ? panalRooms.join('-') : '—'}</div>
+  <div class="summary-item">--SV: ${svRooms.length ? svRooms.join('-') : '—'}</div>
+  <div class="summary-item">--DxT: ${dxtRooms.length ? dxtRooms.join('-') : '—'}</div>
+  <div class="summary-item">--DBT/BMT: ${dbtBmtRooms.length ? dbtBmtRooms.join('-') : '—'}</div>
+  <div class="summary-item summary-enema"><span class="enema-alarm">⚠️ ALARMA</span><span>--ENEMA: ${enemaRooms.length ? enemaRooms.join('-') : '—'}</span></div>
+  <div class="summary-item summary-enema"><span class="enema-alarm">⚠️ ALARMA</span><span>--AISLAMIENTOS: ${isoRooms.length ? isoRooms.join('-') : '—'}</span></div>
+ `;
+}
+function syncPrint(){
+ const srcCards=[...document.querySelectorAll('.patient-slot-grid .patient')];
+ const printPages=[...document.querySelectorAll('.print-page')];
+ printPages.forEach((page, pIdx)=>{
+  page.innerHTML='';
+  srcCards.slice(pIdx*4, pIdx*4+4).forEach(src=>{
+   const clone=src.cloneNode(true);
+   const srcControls=[...src.querySelectorAll('input,select,textarea')];
+   const cloneControls=[...clone.querySelectorAll('input,select,textarea')];
+   srcControls.forEach((sc, k)=>{
+    const cc=cloneControls[k];
+    if(!cc)return;
+    if(sc.type==='checkbox'){
+     cc.checked=sc.checked;
+    }else{
+     cc.value=sc.value;
+    }
+   });
+   page.appendChild(clone);
+  });
+ });
+ document.getElementById('pDate').textContent=document.getElementById('date').value;document.getElementById('pShift').textContent=document.getElementById('shift').value;document.getElementById('pUnit').textContent=document.getElementById('unit').value;document.getElementById('pStaff').textContent=document.getElementById('staff').value;
+ srcCards.forEach(c=>{let n=c.querySelectorAll('.care:checked').length;c.querySelector('.status').textContent=n?`${n}/${care.length} cuidados marcados`:'Sin completar';});
+ document.querySelectorAll('.print-page .patient').forEach(c=>{
+  const svChecked=!!c.querySelector('.sv')?.checked;
+  const svGrid=c.querySelector('.sv-grid');
+  if(svGrid) svGrid.classList.toggle('print-empty', !svChecked || !(c.querySelector('.sv-quant')?.value||'').trim());
+  const dxtChecked=!!c.querySelector('.dxt')?.checked;
+  const dxtGrid=c.querySelector('.dxt-grid');
+  if(dxtGrid) dxtGrid.classList.toggle('print-empty', !dxtChecked || !(c.querySelector('.dxt-quant')?.value||'').trim());
+  const isoChecked=!!c.querySelector('.isolation')?.checked;
+  const isoBox=c.querySelector('.iso-box');
+  const isoGrid=c.querySelector('.iso-grid');
+  if(isoBox) isoBox.classList.toggle('print-empty', !isoChecked);
+  if(isoGrid) isoGrid.classList.toggle('print-empty', !isoChecked);
+  const drainsChecked=!!c.querySelector('.care[data-care="7"]')?.checked;
+  const drainsGrid=c.querySelector('.drains-grid');
+  if(drainsGrid) drainsGrid.classList.toggle('print-empty', !drainsChecked || !(c.querySelector('.drains-notes')?.value||'').trim());
+  // Hide empty inputs, selects, textareas and unchecked checkboxes for print
+  c.querySelectorAll('.patient-id > div, .fields > div, .checks > label').forEach(el=>{
+    const cb=el.querySelector('input[type="checkbox"]');
+    if(cb){
+      el.classList.toggle('print-empty', !cb.checked);
+      return;
+    }
+    const tp=el.querySelector('.timepair');
+    if(tp){
+      const sels=[...tp.querySelectorAll('select')];
+      const hasVal=sels.some(s=>s.value!=='');
+      el.classList.toggle('print-empty', !hasVal);
+      return;
+    }
+    const allControls=[...el.querySelectorAll('input,select,textarea')];
+    if(allControls.length>1){
+      const anyVal=allControls.some(ctrl=>{
+        const v=(ctrl.value||'').trim();
+        return v!=='' && v!=='—';
+      });
+      allControls.forEach(ctrl=>{
+        const v=(ctrl.value||'').trim();
+        ctrl.classList.toggle('print-empty', v==='' || v==='—');
+      });
+      el.classList.toggle('print-empty', !anyVal);
+      return;
+    }
+    const inp=allControls[0];
+    if(inp){
+      const v=(inp.value||'').trim();
+      el.classList.toggle('print-empty', v==='' || v==='—');
+    }
+  });
+  // Hide obs textarea and its h3 if empty
+  const obs=c.querySelector('.obs');
+  if(obs){
+    const obsEmpty=(obs.value||'').trim()==='';
+    obs.classList.toggle('print-empty', obsEmpty);
+    const prev=obs.previousElementSibling;
+    if(prev && prev.tagName==='H3') prev.classList.toggle('print-empty', obsEmpty);
+  }
+  // Hide section h3 if its following .section-body / .fields / .checks has all children .print-empty
+  c.querySelectorAll('h3').forEach(h3=>{
+    const next=h3.nextElementSibling;
+    const container=(next && next.classList.contains('section-body')) ? next.firstElementChild : next;
+    if(container && (container.classList.contains('fields') || container.classList.contains('checks'))){
+      const visible=[...container.children].some(ch=>!ch.classList.contains('print-empty'));
+      h3.classList.toggle('print-empty', !visible);
+      if(next) next.classList.toggle('print-empty', !visible);
+    }
+  });
+  // Hide entire patient card in print if nothing is filled at all
+  const anyFilled=[...c.querySelectorAll('input:not([type="checkbox"]),select,textarea')].some(el=>(el.value||'').trim()!=='' && (el.value||'').trim()!=='—') || [...c.querySelectorAll('input[type="checkbox"]')].some(cb=>cb.checked);
+  c.classList.toggle('print-empty', !anyFilled);
+ });
+}
+document.getElementById('search').addEventListener('input',e=>{let q=e.target.value;document.querySelectorAll('.patient-slot-grid .patient').forEach(c=>{let r=c.querySelector('.room').value;c.classList.toggle('hidden',!matchesRoomFilter(r,q))})});
+document.getElementById('clearSearch').onclick=()=>{document.getElementById('search').value='';document.querySelectorAll('.patient-slot-grid .patient').forEach(c=>c.classList.remove('hidden'))};
+function collect(){const activeCards=[...document.querySelectorAll('.patient-slot-grid .patient')];return {date:date.value,shift:shift.value,unit:unit.value,staff:staff.value,patientCount:activeCards.length,patients:activeCards.map(c=>({name:c.querySelector('.patient-name').value,nhc:c.querySelector('.nhc').value,room:c.querySelector('.room').value,diagnosis:c.querySelector('.diagnosis').value,state:c.querySelector('.state').value,cp:c.querySelector('.cp').checked,thickener:c.querySelector('.thickener').checked,diabetes:c.querySelector('.diabetes').value,tests2:c.querySelector('.tests2').value,tests3:c.querySelector('.tests3').value,testdate:c.querySelector('.testdate').value,testhour:c.querySelector('.testhour').value,testminute:c.querySelector('.testminute').value,testdate2:c.querySelector('.testdate2').value,testhour2:c.querySelector('.testhour2').value,testminute2:c.querySelector('.testminute2').value,testdate3:c.querySelector('.testdate3').value,testhour3:c.querySelector('.testhour3').value,testminute3:c.querySelector('.testminute3').value,qx:c.querySelector('.qx').checked,qxhour:c.querySelector('.qxhour').value,qxminute:c.querySelector('.qxminute').value,texture:c.querySelector('.texture').value,allergies:c.querySelector('.allergies').value,uppsnotes:c.querySelector('.uppsnotes').value,uppsgrade:c.querySelector('.uppsgrade').value,uppstto:c.querySelector('.uppstto').value,lmin:c.querySelector('.lmin').value,urinecolor:c.querySelector('.urinecolor').value,intake:c.querySelector('.intake').value,oxygen:c.querySelector('.oxygen').value,diet:c.querySelector('.diet').value,laststool:c.querySelector('.laststool').value,diuresis:c.querySelector('.diuresis').value,colos:c.querySelector('.colos').value,isolation:c.querySelector('.isolation').checked,isoNotes:c.querySelector('.iso-notes').value,sv:c.querySelector('.sv').checked,svQuant:c.querySelector('.sv-quant').value,dxt:c.querySelector('.dxt').checked,dxtQuant:c.querySelector('.dxt-quant').value,drainsNotes:c.querySelector('.drains-notes').value,tests:c.querySelector('.tests').value,samples:c.querySelector('.samples').value,care:[...c.querySelectorAll('.care')].map(x=>x.checked),mict:c.querySelector('.mict').value,mictmethod:c.querySelector('.mictmethod').value,depo:c.querySelector('.depo').value,depmethod:c.querySelector('.depmethod').value,obs:c.querySelector('.obs').value}))}}
+function apply(d, skipRebuild){
+ date.value=d.date||'';shift.value=d.shift||'Mañana';unit.value=d.unit||'';staff.value=d.staff||'';
+ const desiredCount=Math.max(1, Math.min(MAX_PATIENTS, d.patientCount || (Array.isArray(d.patients) && d.patients.length>0 ? d.patients.length : 1)));
+ const currentCount=document.querySelectorAll('.patient-slot-grid .patient').length;
+ if(!skipRebuild && currentCount!==desiredCount){
+  renderPatientWorkspace(desiredCount);
+ }
+ document.querySelectorAll('.patient-slot-grid .patient').forEach((c,i)=>{let p=d.patients?.[i]||{};c.querySelector('.patient-name').value=p.name||'';c.querySelector('.nhc').value=p.nhc||'';c.querySelector('.room').value=p.room||'';c.querySelector('.diagnosis').value=p.diagnosis||'';c.querySelector('.state').value=p.state||'';c.querySelector('.cp').checked=!!p.cp;c.querySelector('.thickener').checked=!!p.thickener;c.querySelector('.diabetes').value=p.diabetes||'';c.querySelector('.tests2').value=p.tests2||'';c.querySelector('.tests3').value=p.tests3||'';c.querySelector('.testdate').value=p.testdate||'';c.querySelector('.testhour').value=p.testhour||'';c.querySelector('.testminute').value=p.testminute||'';c.querySelector('.testdate2').value=p.testdate2||'';c.querySelector('.testhour2').value=p.testhour2||'';c.querySelector('.testminute2').value=p.testminute2||'';c.querySelector('.testdate3').value=p.testdate3||'';c.querySelector('.testhour3').value=p.testhour3||'';c.querySelector('.testminute3').value=p.testminute3||'';c.querySelector('.qx').checked=!!p.qx;c.querySelector('.qxhour').value=p.qxhour||'';c.querySelector('.qxminute').value=p.qxminute||'';c.querySelector('.texture').value=p.texture||'';c.querySelector('.allergies').value=p.allergies||'';c.querySelector('.uppsnotes').value=p.uppsnotes||'';c.querySelector('.uppsgrade').value=p.uppsgrade||'';c.querySelector('.uppstto').value=p.uppstto||'';c.querySelector('.lmin').value=p.lmin||'';c.querySelector('.urinecolor').value=p.urinecolor||'';c.querySelector('.intake').value=p.intake||'';c.querySelector('.oxygen').value=p.oxygen||'';c.querySelector('.diet').value=p.diet||'';c.querySelector('.laststool').value=p.laststool||'';c.querySelector('.diuresis').value=p.diuresis||'';c.querySelector('.colos').value=p.colos||'';c.querySelector('.tests').value=p.tests||'';c.querySelector('.samples').value=p.samples||'';c.querySelector('.mict').value=p.mict||'';c.querySelector('.mictmethod').value=p.mictmethod||'';c.querySelector('.depo').value=p.depo||'';c.querySelector('.depmethod').value=p.depmethod||'';c.querySelectorAll('.care').forEach((x,j)=>x.checked=!!p.care?.[j]);c.querySelector('.isolation').checked=!!p.isolation;c.querySelector('.iso-notes').value=p.isoNotes||'';c.querySelector('.sv').checked=!!p.sv;c.querySelector('.sv-quant').value=p.svQuant||'';c.querySelector('.dxt').checked=!!p.dxt;c.querySelector('.dxt-quant').value=p.dxtQuant||'';c.querySelector('.drains-notes').value=p.drainsNotes||'';updateConditionalGrids(c);c.querySelector('.obs').value=p.obs||(typeof d.back?.[i]==='string'?d.back[i]:d.back?.[i]?.obs)||''});refreshRoomDropdowns();updateMarkedSummary();syncPrint()}
+document.getElementById('save').onclick=()=>{localStorage.setItem('parteTCAE_current',JSON.stringify(collect()));alert('Parte guardado en este dispositivo.')};
+document.getElementById('load').onclick=()=>{let d=localStorage.getItem('parteTCAE_current');if(!d){alert('No hay ningún parte guardado.');return}apply(JSON.parse(d));alert('Parte recuperado.')};
+document.getElementById('clear').onclick=()=>{if(confirm('¿Borrar todos los datos del formulario?')){apply({});document.getElementById('clearSearch').click()}};
+document.getElementById('print').onclick=()=>{syncPrint();window.print()};
+document.querySelectorAll('input,select,textarea').forEach(x=>{
+  x.addEventListener('change',()=>{
+    if(x.classList.contains('room')) refreshRoomDropdowns();
+    syncPrint();
+  });
+});
+renderPatientWorkspace(1);
+date.value=new Date().toISOString().slice(0,10);updateMarkedSummary();syncPrint();
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ });
+}
+</script>
+</body></html>
